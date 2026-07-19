@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Enterprise Mathematical Function Execution Portal.">
+    <title>Core Calculator Service | Enterprise Console</title>
+    
+    <!-- External Fonts for a professional corporate appearance -->
+    <link rel="preconnect" href="https://googleapis.com">
+    <link rel="preconnect" href="https://gstatic.com" crossorigin>
+    <link href="https://googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+    <style>
+        /* Modern System Design Tokens */
+        :root {
+            --slate-50: #f8fafc;
+            --slate-100: #f1f5f9;
+            --slate-200: #e2e8f0;
+            --slate-700: #334155;
+            --slate-900: #0f172a;
+            --indigo-600: #4f46e5;
+            --indigo-700: #4338ca;
+            --emerald-600: #059669;
+            --emerald-700: #047857;
+            --amber-600: #d97706;
+            
+            --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --radius-md: 8px;
+            --radius-lg: 12px;
+        }
+
+        /* Global Structural Reset */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background-color: var(--slate-50);
+            color: var(--slate-900);
+            line-height: 1.5;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* Enterprise Header System */
+        .app-header {
+            background-color: #ffffff;
+            border-bottom: 1px solid var(--slate-200);
+            padding: 16px 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .brand-zone {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-logo {
+            width: 32px;
+            height: 32px;
+            background-color: var(--indigo-600);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .brand-title {
+            font-size: 16px;
+            font-weight: 600;
+            letter-spacing: -0.025em;
+        }
+
+        .system-badge {
+            background-color: var(--slate-100);
+            color: var(--slate-700);
+            padding: 4px 10px;
+            border-radius: 9999px;
+            font-size: 12px;
+            font-weight: 500;
+            border: 1px solid var(--slate-200);
+        }
+
+        /* Layout Grid Infrastructure */
+        .main-workspace {
+            flex: 1;
+            display: grid;
+            grid-template-columns: 1fr;
+            max-width: 1200px;
+            width: 100%;
+            margin: 40px auto;
+            padding: 0 24px;
+        }
+
+        /* Panel Container Architecture */
+        .dashboard-card {
+            background-color: #ffffff;
+            border: 1px solid var(--slate-200);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card-header {
+            padding: 24px 32px;
+            border-bottom: 1px solid var(--slate-200);
+        }
+
+        .card-title {
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: -0.025em;
+            margin-bottom: 6px;
+        }
+
+        .card-subtitle {
+            font-size: 14px;
+            color: var(--slate-700);
+        }
+
+        .card-body {
+            padding: 32px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        /* Input Mockup Section for Realism */
+        .parameter-preview-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            background-color: var(--slate-50);
+            padding: 16px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--slate-200);
+        }
+
+        .preview-field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .field-label {
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--slate-700);
+        }
+
+        .field-value {
+            font-family: var(--font-mono);
+            font-size: 14px;
+            color: var(--slate-900);
+            background-color: #ffffff;
+            padding: 8px 12px;
+            border-radius: 6px;
+            border: 1px solid var(--slate-200);
+        }
+
+        .value-placeholder {
+            color: var(--amber-600);
+            font-style: italic;
+            font-weight: 500;
+        }
+
+        /* Action Component Infrastructure */
+        .btn-primary {
+            background-color: var(--indigo-600);
+            color: #ffffff;
+            border: none;
+            padding: 14px 28px;
+            font-family: var(--font-sans);
+            font-size: 15px;
+            font-weight: 600;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: all 0.15s ease-in-out;
+            box-shadow: var(--shadow-sm);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            align-self: flex-start;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--indigo-700);
+        }
+
+        .btn-primary:active {
+            transform: translateY(1px);
+        }
+
+        /* Output Response Display Component */
+        .response-panel {
+            border-radius: var(--radius-md);
+            border: 1px solid var(--slate-200);
+            overflow: hidden;
+            display: none; /* Initially hidden until function triggers execution */
+        }
+
+        .response-header {
+            background-color: var(--slate-100);
+            padding: 12px 20px;
+            border-bottom: 1px solid var(--slate-200);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .response-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--emerald-600);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background-color: var(--emerald-600);
+            border-radius: 50%;
+        }
+
+        .response-body {
+            padding: 20px;
+            background-color: #ffffff;
+        }
+
+        .metric-label {
+            font-size: 12px;
+            color: var(--slate-700);
+            margin-bottom: 4px;
+        }
+
+        .metric-value {
+            font-family: var(--font-mono);
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--slate-900);
+        }
+
+        /* App Footer System */
+        .app-footer {
+            background-color: #ffffff;
+            border-top: 1px solid var(--slate-200);
+            padding: 20px 32px;
+            text-align: center;
+            font-size: 13px;
+            color: var(--slate-700);
+            margin-top: auto;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header Block -->
+    <header class="app-header">
+        <div class="brand-zone">
+            <div class="brand-logo">∑</div>
+            <span class="brand-title">Nexus Systems</span>
+        </div>
+        <span class="system-badge">v4.2.1-Stable</span>
+    </header>
+
+    <!-- Content Workspace -->
+    <main class="main-workspace">
+        <section class="dashboard-card">
+            <div class="card-header">
+                <h1 class="card-title">Function Execution Terminal</h1>
+                <p class="card-subtitle">Triggers automated isolated arithmetic computation logic securely using fallback mechanisms.</p>
+            </div>
+            
+            <div class="card-body">
+                <!-- Data Preview Infrastructure -->
+                <div class="parameter-preview-grid">
+                    <div class="preview-field">
+                        <span class="field-label">Argument X (Required)</span>
+                        <div class="field-value">5</div>
+                    </div>
+                    <div class="preview-field">
+                        <span class="field-label">Argument Y (Optional)</span>
+                        <div class="field-value"><span class="value-placeholder">undefined (Defaults to 2)</span></div>
+                    </div>
+                </div>
+
+                <!-- Functional Trigger Point -->
+                <div>
+                    <button type="button" class="btn-primary" id="executeTrigger">
+                        Execute JS Function
+                    </button>
+                </div>
+
+                <!-- Structured Dynamic Target Output Block -->
+                <div class="response-panel" id="responsePanel">
+                    <div class="response-header">
+                        <div class="response-status">
+                            <div class="status-dot"></div>
+                            <span>EXECUTION_SUCCESS</span>
+                        </div>
+                    </div>
+                    <div class="response-body">
