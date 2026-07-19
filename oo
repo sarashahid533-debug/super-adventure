@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Enterprise Variable Scope Isolation Demonstration Portal.">
+    <title>Variable Scope Architecture | Enterprise Console</title>
+    
+    <!-- Corporate System Design Typography -->
+    <link rel="preconnect" href="https://googleapis.com">
+    <link rel="preconnect" href="https://gstatic.com" crossorigin>
+    <link href="https://googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+    <style>
+        /* Enterprise Design Tokens */
+        :root {
+            --slate-50: #f8fafc;
+            --slate-100: #f1f5f9;
+            --slate-200: #e2e8f0;
+            --slate-700: #334155;
+            --slate-900: #0f172a;
+            --indigo-600: #4f46e5;
+            --indigo-700: #4338ca;
+            --emerald-600: #059669;
+            --blue-600: #2563eb;
+            
+            --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --radius-md: 8px;
+            --radius-lg: 12px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background-color: var(--slate-50);
+            color: var(--slate-900);
+            line-height: 1.5;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* Top Navigation Header Bar */
+        .app-header {
+            background-color: #ffffff;
+            border-bottom: 1px solid var(--slate-200);
+            padding: 16px 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .brand-zone {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-logo {
+            width: 32px;
+            height: 32px;
+            background-color: var(--indigo-600);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .brand-title {
+            font-size: 16px;
+            font-weight: 600;
+            letter-spacing: -0.025em;
+        }
+
+        .system-badge {
+            background-color: var(--slate-100);
+            color: var(--slate-700);
+            padding: 4px 10px;
+            border-radius: 9999px;
+            font-size: 12px;
+            font-weight: 500;
+            border: 1px solid var(--slate-200);
+        }
+
+        /* Workspace Layout Grid */
+        .main-workspace {
+            flex: 1;
+            max-width: 800px;
+            width: 100%;
+            margin: 40px auto;
+            padding: 0 24px;
+        }
+
+        /* Content Dashboard Panel */
+        .dashboard-card {
+            background-color: #ffffff;
+            border: 1px solid var(--slate-200);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
+            overflow: hidden;
+        }
+
+        .card-header {
+            padding: 24px 32px;
+            border-bottom: 1px solid var(--slate-200);
+        }
+
+        .card-title {
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: -0.025em;
+            margin-bottom: 6px;
+        }
+
+        .card-subtitle {
+            font-size: 14px;
+            color: var(--slate-700);
+        }
+
+        .card-body {
+            padding: 32px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        /* Informational Scope Statement Box */
+        .info-callout {
+            background-color: var(--slate-100);
+            padding: 16px 20px;
+            border-left: 4px solid var(--indigo-600);
+            border-radius: 4px;
+        }
+
+        .info-callout p {
+            font-size: 15px;
+            font-weight: 500;
+            color: var(--slate-900);
+        }
+
+        /* Interactive Trigger System */
+        .btn-primary {
+            background-color: var(--indigo-600);
+            color: #ffffff;
+            border: none;
+            padding: 14px 28px;
+            font-family: var(--font-sans);
+            font-size: 15px;
+            font-weight: 600;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: all 0.15s ease-in-out;
+            box-shadow: var(--shadow-sm);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            align-self: flex-start;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--indigo-700);
+        }
+
+        .btn-primary:active {
+            transform: translateY(1px);
+        }
+
+        /* Matrix Output Architecture */
+        .output-matrix {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 12px;
+        }
+
+        .output-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 20px;
+            background-color: var(--slate-50);
+            border: 1px solid var(--slate-200);
+            border-radius: var(--radius-md);
+        }
+
+        .output-label {
+            font-size: 13px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--slate-700);
+        }
+
+        .output-value {
+            font-family: var(--font-mono);
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--slate-900);
+        }
+
+        /* Target placeholder when empty */
+        .output-value:empty::before {
+            content: "Awaiting Execution Event...";
+            color: var(--slate-700);
+            font-style: italic;
+            font-weight: 400;
+            font-family: var(--font-sans);
+            font-size: 14px;
+        }
+
+        /* Global Footer System */
+        .app-footer {
+            background-color: #ffffff;
+            border-top: 1px solid var(--slate-200);
+            padding: 20px 32px;
+            text-align: center;
+            font-size: 13px;
+            color: var(--slate-700);
+            margin-top: auto;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header Block Component -->
+    <header class="app-header">
+        <div class="brand-zone">
+            <div class="brand-logo">{}</div>
+            <span class="brand-title">Nexus Runtime</span>
+        </div>
+        <span class="system-badge">v9.1.0-Stable</span>
+    </header>
+
+    <!-- Main Workspace Area -->
+    <main class="main-workspace">
+        <section class="dashboard-card">
+            <div class="card-header">
+                <h1 class="card-title">Scope Resolution Engine</h1>
+                <p class="card-subtitle">Monitors, evaluates, and isolates local context frames versus global data environments.</p>
+            </div>
+            
+            <div class="card-body">
+                <!-- Concept Explanation Callout Frame -->
+                <div class="info-callout">
+                    <p>A function can access variables defined inside the function:</p>
+                </div>
+
+                <!-- Control Execution Frame -->
+                <div>
+                    <button type="button" class="btn-primary" onclick="myFunction()">Click Me!</button>
+                </div>
+
+                <!-- Structured Data Matrix Output Layout -->
+                <div class="output-matrix">
+                    <div class="output-row">
+                        <span class="output-label">Multiplication Output [demo]</span>
+                        <p class="output-value" id="demo"></p>
+                    </div>
+                    
+                    <div class="output-row">
+                        <span class="output-label">Click Tracker State [demo1]</span>
+                        <p class="output-value" id="demo1"></p>
+                    </div>
+                    
+                    <div class="output-row">
+                        <span class="output-label">Global Context State [demo2]</span>
+                        <p class="output-value" id="demo2"></p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Corporate Information Disclaimer Footer -->
+    <footer class="app-footer">
+        &copy; 2026 Nexus Systems International. Memory Management & Global Scope Security Division.
+    </footer>
+
+    <!-- Execution Logic Script Engine -->
+    <script>
+        // Global environment memory pointer definition
+        var b = 5;
+
+        /**
+         * Triggers runtime evaluation of mathematical operations.
+         * Creates an isolated execution context stack frame.
+         */
+        function myFunction() {
+            // Local stack variable allocation frame (Isolated inside scope)
+            var a = 4;
+            
+            // Multiply data matrices and update DOM elements safely
+            document.getElementById("demo").textContent = b * a;
+            
+            // Populate alternative pipeline tracking output metric
+            document.getElementById("demo1").textContent = "Click Event Processed Successfully.";
+        }
+
+        // Global Execution Context initialization pipeline
+        // Safely updates global values externally while adhering to strict encapsulation limits
+        document.getElementById("demo2").textContent = b;
+
+        /* 
